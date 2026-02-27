@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asset Tracking Solution</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── TOP HEADER ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #1a1a1a;
+      height: 52px;
+      padding: 0 16px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hamburger {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background: #fff;
+      border-radius: 1px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .logo-checkmark {
+      width: 28px;
+      height: 28px;
+    }
+
+    .logo-text {
+      color: #cd040b;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+      text-transform: lowercase;
+    }
+
+    .logo-sub {
+      color: #cd040b;
+      font-size: 10px;
+      font-weight: 400;
+      display: block;
+    }
+
+    .app-title {
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 500;
+      margin-left: 8px;
+      border-left: 1px solid #444;
+      padding-left: 14px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      background: #333;
+      border: 1px solid #555;
+      border-radius: 4px;
+      padding: 5px 10px;
+      gap: 8px;
+      width: 200px;
+    }
+
+    .search-bar input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ccc;
+      font-size: 13px;
+      width: 100%;
+    }
+
+    .search-bar input::placeholder {
+      color: #888;
+    }
+
+    .search-icon {
+      color: #888;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      background: #555;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .avatar svg {
+      width: 18px;
+      height: 18px;
+      fill: #ccc;
+    }
+
+    /* ── BODY LAYOUT ── */
+    .layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 180px;
+      background: #1a1a1a;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 0;
+      flex-shrink: 0;
+      overflow: hidden;
+      transition: width 0.25s ease;
+    }
+
+    .sidebar.collapsed {
+      width: 52px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      cursor: pointer;
+      color: #aaa;
+      font-size: 13px;
+      font-weight: 400;
+      border-left: 3px solid transparent;
+      transition: background 0.15s, color 0.15s;
+      position: relative;
+      white-space: nowrap;
+    }
+
+    .nav-item:hover {
+      background: #2a2a2a;
+      color: #fff;
+    }
+
+    .nav-item.active {
+      border-left: 3px solid #cd040b;
+      background: #2a2a2a;
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    .nav-item svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .nav-label {
+      opacity: 1;
+      transition: opacity 0.2s ease;
+    }
+
+    .sidebar.collapsed .nav-label {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* center icons when collapsed */
+    .sidebar.collapsed .nav-item {
+      justify-content: center;
+      padding: 12px 0;
+      border-left: 3px solid transparent;
+    }
+
+    .sidebar.collapsed .nav-item.active {
+      border-left: 3px solid #cd040b;
+    }
+
+    /* ── MAIN CONTENT ── */
+    .main {
+      flex: 1;
+      background: #fff;
+      overflow-y: auto;
+      padding: 28px 32px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+
+    .btn-primary {
+      background: #cd040b;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: #a80309;
+    }
+
+    /* ── TABLE ── */
+    .table-wrapper {
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead {
+      background: #fafafa;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    thead th {
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+      color: #333;
+      white-space: nowrap;
+    }
+
+    .th-inner {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-icon {
+      color: #999;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    .filter-icon:hover {
+      color: #333;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #f0f0f0;
+      transition: background 0.1s;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: #fafafa;
+    }
+
+    tbody td {
+      padding: 11px 16px;
+      color: #333;
+      vertical-align: middle;
+    }
+
+    .td-name {
+      color: #1a1a1a;
+      font-weight: 500;
+    }
+
+    .td-desc {
+      color: #555;
+      font-size: 12px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .td-model {
+      color: #333;
+    }
+
+    .td-date {
+      color: #555;
+      white-space: nowrap;
+    }
+
+    .kebab-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #888;
+      font-size: 18px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .kebab-btn:hover {
+      background: #eee;
+      color: #333;
+    }
+
+    mark {
+      background: #fff3cd;
+      color: #1a1a1a;
+      border-radius: 2px;
+      padding: 0 1px;
+    }
+
+    #noResults {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 48px 16px;
+      color: #888;
+      font-size: 14px;
+      gap: 10px;
+    }
+
+    #noResults svg {
+      width: 20px;
+      height: 20px;
+      color: #bbb;
+    }
+
+    /* Verizon checkmark SVG inline */
+    .vz-logo {
+      display: flex;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOP HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="hamburger">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="logo">
+      <svg class="logo-checkmark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 4L36 32H4L20 4Z" fill="#cd040b"/>
+        <path d="M14 20l4 5 8-10" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <span class="logo-text">verizon</span>
+        <span class="logo-sub">business</span>
+      </div>
+    </div>
+    <span class="app-title">Asset Tracking Solution</span>
+  </div>
+  <div class="header-right">
+    <div class="search-bar">
+      <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" width="14" height="14">
+        <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd"/>
+      </svg>
+      <input type="text" placeholder="Search" />
+    </div>
+    <div class="avatar">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+        <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+      </svg>
+    </div>
+    <div class="avatar">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+        <path d="M12 2a10 10 0 100 20A10 10 0 0012 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<!-- BODY -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="nav-item">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zM16 3H8a2 2 0 00-2 2v2h12V5a2 2 0 00-2-2z"/>
+      </svg>
+      <span class="nav-label">Shipments</span>
+    </div>
+    <div class="nav-item">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/>
+      </svg>
+      <span class="nav-label">Devices</span>
+    </div>
+    <div class="nav-item active">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/>
+      </svg>
+      <span class="nav-label">Device profile</span>
+    </div>
+    <div class="nav-item">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+      </svg>
+      <span class="nav-label">Alerts</span>
+    </div>
+    <div class="nav-item">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+      </svg>
+      <span class="nav-label">Users</span>
+    </div>
+    <div class="nav-item">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+      </svg>
+      <span class="nav-label">Roles</span>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <div class="page-header">
+      <h1 class="page-title">Device Profile</h1>
+      <button class="btn-primary">+ Add device profile</button>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>
+              <div class="th-inner">
+                Name
+                <svg class="filter-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" width="13" height="13">
+                  <path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.447.894l-4 2.5A1 1 0 016 17.5v-6.086L3.293 6.707A1 1 0 013 6V3z" clip-rule="evenodd"/>
+                </svg>
+              </div>
+            </th>
+            <th>
+              <div class="th-inner">
+                Description
+                <svg class="filter-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" width="13" height="13">
+                  <path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.447.894l-4 2.5A1 1 0 016 17.5v-6.086L3.293 6.707A1 1 0 013 6V3z" clip-rule="evenodd"/>
+                </svg>
+              </div>
+            </th>
+            <th>
+              <div class="th-inner">
+                Device model
+                <svg class="filter-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" width="13" height="13">
+                  <path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.447.894l-4 2.5A1 1 0 016 17.5v-6.086L3.293 6.707A1 1 0 013 6V3z" clip-rule="evenodd"/>
+                </svg>
+              </div>
+            </th>
+            <th>
+              <div class="th-inner">
+                Last updated
+                <svg class="filter-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" width="13" height="13">
+                  <path fill-rule="evenodd" d="M3 3a1 1 0 011-1h12a1 1 0 011 1v3a1 1 0 01-.293.707L12 11.414V15a1 1 0 01-.447.894l-4 2.5A1 1 0 016 17.5v-6.086L3.293 6.707A1 1 0 013 6V3z" clip-rule="evenodd"/>
+                </svg>
+              </div>
+            </th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div id="noResults">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+        </svg>
+        No results found
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const allRows = [
+    { name: "Cosimo's device profile",    description: "BIN:13245678 — auto_shipment23897987398793", model: "Global Asset Tracker",   updated: "Feb 2, 2025 at 01:00:24" },
+    { name: "Warehouse Unit Alpha",        description: "BIN:13245678 — dock_transfer88712340021",    model: "Global Asset Tracker",   updated: "Feb 3, 2025 at 09:14:05" },
+    { name: "Transit Profile East",        description: "BIN:13245678 — cross_dock_shipment9921",     model: "Asset Tracker Pro",      updated: "Feb 3, 2025 at 11:30:00" },
+    { name: "Cold Chain Monitor",          description: "BIN:13245678 — cold_storage_unit4421",       model: "TempGuard 3000",         updated: "Feb 4, 2025 at 07:45:12" },
+    { name: "Outbound Freight Device",     description: "BIN:13245678 — freight_out_batch00712",      model: "Global Asset Tracker",   updated: "Feb 4, 2025 at 14:22:33" },
+    { name: "Regional Hub Scanner",        description: "BIN:13245678 — hub_scan_northwest_19",       model: "ScanTrack 200",          updated: "Feb 5, 2025 at 08:05:47" },
+    { name: "Marco's device profile",      description: "BIN:99887761 — auto_shipment55512398001",    model: "Global Asset Tracker",   updated: "Jan 28, 2025 at 10:00:00" },
+    { name: "Last Mile Unit",              description: "BIN:99887761 — last_mile_delivery_batch7",   model: "Asset Tracker Lite",     updated: "Jan 29, 2025 at 13:45:00" },
+    { name: "Port Intake Device",          description: "BIN:44321099 — port_intake_manifest_003",    model: "HarborTrack X1",         updated: "Jan 30, 2025 at 06:30:15" },
+    { name: "Airfreight Monitor",          description: "BIN:44321099 — airfreight_AWB7723441",       model: "AeroTrack 500",          updated: "Jan 31, 2025 at 18:10:22" },
+    { name: "Returns Processing Unit",     description: "BIN:56781234 — returns_batch_RMA9921",       model: "Global Asset Tracker",   updated: "Feb 1, 2025 at 09:55:30" },
+    { name: "Bulk Cargo Profile",          description: "BIN:56781234 — bulk_cargo_lot_BC4412",       model: "HeavyTrack 900",         updated: "Feb 1, 2025 at 15:00:00" },
+    { name: "Express Courier Device",      description: "BIN:56781234 — express_pkg_EX0087221",       model: "Asset Tracker Pro",      updated: "Feb 2, 2025 at 07:20:44" },
+    { name: "Distribution Centre #4",     description: "BIN:78900112 — dc4_inbound_batch_20012",     model: "ScanTrack 200",          updated: "Feb 2, 2025 at 12:00:00" },
+    { name: "Southern Depot Profile",      description: "BIN:78900112 — depot_south_manifest_007",    model: "Global Asset Tracker",   updated: "Feb 2, 2025 at 16:30:18" },
+    { name: "Rail Cargo Unit",             description: "BIN:78900112 — rail_manifest_RC1123",        model: "RailTrack Pro",          updated: "Feb 3, 2025 at 05:15:09" },
+    { name: "Cross-Border Tracker",        description: "BIN:32156789 — border_crossing_CB9901",      model: "Global Asset Tracker",   updated: "Feb 3, 2025 at 20:00:00" },
+    { name: "Hazmat Monitor Unit",         description: "BIN:32156789 — hazmat_lot_HM4421B",          model: "HazTrack Shield",        updated: "Feb 4, 2025 at 03:45:00" },
+    { name: "Inbound Receiving Profile",   description: "BIN:32156789 — inbound_recv_IR8812",         model: "Asset Tracker Lite",     updated: "Feb 4, 2025 at 10:10:55" },
+    { name: "Cosimo's backup profile",     description: "BIN:13245678 — backup_unit_cosimo_002",      model: "Global Asset Tracker",   updated: "Feb 5, 2025 at 12:00:00" },
+  ];
+
+  const tbody = document.getElementById("tableBody");
+  const searchInput = document.querySelector(".search-bar input");
+  const noResults = document.getElementById("noResults");
+
+  function highlight(text, query) {
+    if (!query) return text;
+    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return text.replace(new RegExp(`(${escaped})`, 'gi'), '<mark>$1</mark>');
+  }
+
+  function renderRows(data, query) {
+    tbody.innerHTML = "";
+    if (data.length === 0) {
+      noResults.style.display = "flex";
+      return;
+    }
+    noResults.style.display = "none";
+    data.forEach(row => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="td-name">${highlight(row.name, query)}</td>
+        <td class="td-desc">${highlight(row.description, query)}</td>
+        <td class="td-model">${highlight(row.model, query)}</td>
+        <td class="td-date">${row.updated}</td>
+        <td><button class="kebab-btn" title="More options">⋮</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // Initial render — show all rows
+  renderRows(allRows, "");
+
+  // Live search
+  searchInput.addEventListener("input", () => {
+    const q = searchInput.value.trim().toLowerCase();
+    const filtered = q
+      ? allRows.filter(r =>
+          r.name.toLowerCase().includes(q) ||
+          r.description.toLowerCase().includes(q) ||
+          r.model.toLowerCase().includes(q)
+        )
+      : allRows;
+    renderRows(filtered, searchInput.value.trim());
+  });
+
+  // Clear on Escape
+  searchInput.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      searchInput.value = "";
+      renderRows(allRows, "");
+    }
+  });
+
+  // Sidebar nav click
+  document.querySelectorAll(".nav-item").forEach(item => {
+    item.addEventListener("click", () => {
+      document.querySelectorAll(".nav-item").forEach(i => i.classList.remove("active"));
+      item.classList.add("active");
+    });
+  });
+
+  // Hamburger toggle
+  document.querySelector(".hamburger").addEventListener("click", () => {
+    document.querySelector(".sidebar").classList.toggle("collapsed");
+  });
+</script>
+
+</body>
+</html>
